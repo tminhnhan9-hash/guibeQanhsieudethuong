@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Gửi bé Quỳnh Anh 💖</title>
+<style>
+  :root{
+    --pink-1:#ff6fb3;
+    --pink-2:#ff3f8a;
+    --bg-pink:#100012;
+    --white:#ffffff;
+  }
+  html,body{height:100%;margin:0;background: radial-gradient(1200px 600px at 20% 10%, rgba(255,111,179,0.06), transparent 8%), linear-gradient(180deg,#0b0010 0%, #120014 40%, #1b001b 100%);font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;overflow:hidden;color:var(--white)}
+  /* Container */
+  .wrap{position:relative;height:100vh;width:100vw;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;}
+  /* star sparkle */
+  .starfield{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0.9}
+  .star{position:absolute;width:2px;height:2px;border-radius:50%;background:linear-gradient(#fff,#ffd6ea);filter:blur(.6px);opacity:.9}
+  /* Fireworks canvas */
+  canvas#fw{position:fixed;inset:0;z-index:1;pointer-events:none}
+
+  /* Card / stage */
+  .stage{
+    position:relative;
+    z-index:3;
+    width:min(94vw,920px);
+    max-width:920px;
+    padding:18px;
+    border-radius:16px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    gap:10px;
+    backdrop-filter: blur(6px);
+  }
+
+  /* initial title (hidden then typed) */
+  .title {
+    font-size:clamp(20px,6vw,46px);
+    font-weight:800;
+    letter-spacing:1px;
+    color:var(--pink-1);
+    text-align:center;
+    text-shadow:0 8px 40px rgba(255,77,166,0.12);
+    min-height:2.2em;
+  }
+  .sub {color:rgba(255,230,245,0.9); font-size:clamp(12px,3.2vw,16px); text-align:center;opacity:0.95}
+
+  /* cats area */
+  .cats {
+    display:flex;
+    gap:18px;
+    align-items:flex-end;
+    justify-content:center;
+    margin-top:6px;
+  }
+  .cat-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;transform:translateY(20px);opacity:0}
+  .speech{font-weight:700;color:#fff7; font-size:16px; margin-bottom:6px}
+  /* simple SVG cats sized */
+  .cat-svg{width:110px;height:110px;filter:drop-shadow(0 10px 30px rgba(255,77,166,0.12))}
+
+  /* choice buttons */
+  .choices{display:flex;gap:12px; margin-top:8px}
+  .btn {
+    background: linear-gradient(180deg,var(--pink-2),var(--pink-1));
+    color:white;
+    padding:10px 14px;
+    border-radius:999px;
+    border:none;
+    font-weight:700;
+    cursor:pointer;
+    box-shadow:0 8px 24px rgba(255,77,166,0.12);
+    transform: translateY(0);
+  }
+  .btn:active{transform:translateY(2px)}
+  .btn.secondary { background:transparent; border:2px solid rgba(255,255,255,0.08); color:var(--white) }
+
+  /* hidden area for swirling love */
+  .swirl-area{
+    position:fixed;
+    inset:0;
+    z-index:5;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background: linear-gradient(180deg, rgba(20,0,20,0.85), rgba(0,0,0,0.75));
+    visibility:hidden;
+    opacity:0;
+    transition:opacity .6s ease, visibility .2s;
+  }
+
+  .swirl-area.show{visibility:visible;opacity:1}
+
+  .swirl-center{
+    position:relative;
+    width:min(78vw,520px);
+    height:min(78vw,520px);
+    max-width:520px;
+    max-height:520px;
+    display:flex;align-items:center;justify-content:center;
+    background: radial-gradient(circle at 50% 40%, rgba(255,255,255,0.02), transparent 35%);
+    border-radius:50%;
+    box-shadow:0 10px 60px rgba(255,77,166,0.06), inset 0 0 80px rgba(255,111,179,0.02);
+  }
+
+  /* central heart */
+  .big-heart{
+    position:absolute;
+    z-index:4;
+    width:120px;height:120px;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transform:translateZ(0);
+    filter: drop-shadow(0 20px 60px rgba(255,77,166,0.16));
+  }
+  .big-heart svg{width:100%;height:100%}
+  .pulse { animation: pulse 900ms ease-in-out infinite; transform-origin:center; }
+  @keyframes pulse {
+    0%{transform:scale(0.96)}
+    50%{transform:scale(1.08)}
+    100%{transform:scale(0.96)}
+  }
+
+  /* orbiting words */
+  .orbiting {
+    position:absolute;
+    inset:0;
+    display:block;
+    pointer-events:none;
+  }
+  .word {
+    position:absolute;
+    left:50%;
+    top:50%;
+    transform-origin: center;
+    white-space:nowrap;
+    font-weight:800;
+    color:var(--white);
+    text-shadow:0 6px 18px rgba(0,0,0,0.5);
+    opacity:0.95;
+    font-size:clamp(14px,3.6vw,22px);
+  }
+
+  /* final message */
+  .final-msg{
+    position:absolute;
+    z-index:6;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%) scale(.98);
+    color:var(--pink-1);
+    font-weight:900;
+    font-size:clamp(20px,5.4vw,36px);
+    text-align:center;
+    opacity:0;
+    pointer-events:none;
+  }
+  .final-msg.show{opacity:1;transform:translate(-50%,-50%) scale(1); transition:all .9s cubic-bezier(.2,.9,.2,1);}
+
+  /* small instruction */
+  .hint{position:fixed;bottom:18px;z-index:7;left:50%;transform:translateX(-50%);font-size:13px;color:#ffdff0;opacity:0.9}
+
+  /* responsive */
+  @media (max-width:480px){
+    .cat-svg{width:86px;height:86px}
+    .big-heart{width:96px;height:96px}
+  }
+</style>
+</head>
+<body>
+  <div class="starfield" id="stars" aria-hidden="true"></div>
+  <canvas id="fw"></canvas>
+
+  <div class="wrap" role="main">
+    <div class="stage">
+      <div class="title" id="typedTitle" aria-live="polite"></div>
+      <div class="sub" id="subText">Mở quà nhé bé 💖</div>
+
+      <!-- cats and choices -->
+      <div class="cats" id="cats">
+        <div class="cat-wrap" id="catLeft">
+          <div class="speech" id="speechTop">em có yêu anh không</div>
+          <!-- male cat (simple SVG chibi) -->
+          <svg class="cat-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs><linearGradient id="m1" x1="0" x2="1"><stop offset="0" stop-color="#ffe6f0"/><stop offset="1" stop-color="#ffc6e3"/></linearGradient></defs>
+            <g transform="translate(6,6)">
+              <ellipse cx="54" cy="96" rx="42" ry="8" fill="rgba(0,0,0,0.06)"/>
+              <path d="M54 20c-16 0-30 14-30 30 0 22 14 38 30 38s30-16 30-38c0-16-14-30-30-30z" fill="url(#m1)"/>
+              <circle cx="40" cy="24" r="10" fill="#ffdede"/>
+              <circle cx="68" cy="24" r="10" fill="#ffdede"/>
+              <ellipse cx="40" cy="24" rx="2" ry="3.6" fill="#2b2b2b"/>
+              <ellipse cx="68" cy="24" rx="2" ry="3.6" fill="#2b2b2b"/>
+              <path d="M44 34c6 2 20 2 26 0" stroke="#ffdede" stroke-linecap="round" stroke-width="3" fill="none"/>
+              <!-- kiss mark -->
+              <circle cx="52" cy="56" r="6" fill="#ff9ab7" opacity="0.9"/>
+            </g>
+          </svg>
+          <div class="choices" style="margin-top:6px">
+            <button class="btn" id="opt1">Lựa chọn 1</button>
+            <button class="btn" id="opt2">Rất yêu ❤️</button>
+          </div>
+        </div>
+
+        <div class="cat-wrap" id="catRight">
+          <!-- female cat -->
+          <svg class="cat-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs><linearGradient id="f1" x1="0" x2="1"><stop offset="0" stop-color="#fff0f6"/><stop offset="1" stop-color="#ffdce9"/></linearGradient></defs>
+            <g transform="translate(6,6)">
+              <ellipse cx="66" cy="96" rx="42" ry="8" fill="rgba(0,0,0,0.06)"/>
+              <path d="M66 20c16 0 30 14 30 30 0 22-14 38-30 38s-30-16-30-38C36 34 50 20 66 20z" fill="url(#f1)"/>
+              <circle cx="46" cy="24" r="10" fill="#ffdede"/>
+              <circle cx="74" cy="24" r="10" fill="#ffdede"/>
+              <ellipse cx="46" cy="24" rx="2" ry="3.6" fill="#2b2b2b"/>
+              <ellipse cx="74" cy="24" rx="2" ry="3.6" fill="#2b2b2b"/>
+              <path d="M50 34c-6 2-20 2-26 0" stroke="#ffdede" stroke-linecap="round" stroke-width="3" fill="none"/>
+              <circle cx="70" cy="54" r="6" fill="#ff9ab7" opacity="0.9"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Swirl full-screen -->
+  <div class="swirl-area" id="swirl">
+    <div class="swirl-center" id="swirlCenter" role="dialog" aria-hidden="true">
+      <div class="orbiting" id="orbit"></div>
+      <div class="big-heart" id="bigHeart" title="Bấm vào trái tim">
+        <!-- white heart SVG -->
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M32 57s-22-12.6-22-30.2C10 12 18 6 26 10c3.5 2 5.8 6 6 8 0.2-2 2.5-6 6-8 8-4 16 2 16 16.8C54 44.4 32 57 32 57z" fill="#fff"/>
+        </svg>
+      </div>
+      <div class="final-msg" id="finalMsg">Yêu bé Quỳnh Anh nhất 💖</div>
+    </div>
+    <div class="hint" id="hint">Bấm vào trái tim để biết kết quả</div>
+  </div>
+
+<script>
+/* ---------- UTILS ---------- */
+const rnd = (a,b)=> Math.random()*(b-a)+a;
+
+/* ---------- STARFIELD ---------- */
+(function genStars(){
+  const c = document.getElementById('stars');
+  const w = window.innerWidth, h = window.innerHeight;
+  const count = Math.max(40, Math.floor((w*h)/50000));
+  for(let i=0;i<count;i++){
+    const s = document.createElement('div');
+    s.className='star';
+    const x = Math.random()*100;
+    const y = Math.random()*100;
+    const size = Math.random()*2 + 0.6;
+    s.style.left = x + 'vw';
+    s.style.top = y + 'vh';
+    s.style.width = (size) + 'px';
+    s.style.height = (size) + 'px';
+    s.style.opacity = (0.3 + Math.random()*0.9);
+    s.style.animation = `tw${i} ${2 + Math.random()*3}s ease-in-out ${Math.random()*2}s infinite`;
+    const style = document.createElement('style');
+    style.innerHTML = `@keyframes tw${i}{0%{opacity:0.1;transform:scale(.6)}50%{opacity:1;transform:scale(1.2)}100%{opacity:0.3;transform:scale(.8)}}`;
+    document.head.appendChild(style);
+    c.appendChild(s);
+  }
+})();
+
+/* ---------- FIREWORKS CANVAS ---------- */
+const canvas = document.getElementById('fw');
+const ctx = canvas.getContext('2d');
+let W,H;
+function resize(){
+  W = canvas.width = innerWidth;
+  H = canvas.height = innerHeight;
+}
+resize(); window.addEventListener('resize', resize);
+
+let fireworks = [];
+class Fire {
+  constructor(x,y,color){
+    this.x = x; this.y = y; this.p = [];
+    this.color = color;
+    for(let i=0;i<80;i++){
+      const angle = Math.random()*Math.PI*2;
+      const speed = Math.random()*4 + 2;
+      this.p.push({x:this.x,y:this.y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:Math.random()*60+40});
+    }
+  }
+  update(){
+    for(let i=0;i<this.p.length;i++){
+      const pr = this.p[i];
+      pr.x += pr.vx; pr.y += pr.vy;
+      pr.vy += 0.06; pr.vx *= 0.995; pr.life -= 1;
+    }
+    this.p = this.p.filter(p=>p.life>0);
+  }
+  draw(){
+    for(const pr of this.p){
+      ctx.beginPath();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = `rgba(${this.color},${Math.max(0,pr.life/70)})`;
+      ctx.arc(pr.x,pr.y, Math.max(0.6,pr.life/20), 0, Math.PI*2);
+      ctx.fill();
+    }
+  }
+}
+
+/* draw loop */
+let last = 0;
+function loop(t){
+  ctx.clearRect(0,0,W,H);
+  if(fireworks.length){
+    for(let fw of fireworks){ fw.update(); fw.draw(); }
+    fireworks = fireworks.filter(f=>f.p.length>0);
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ---------- TYPING + SEQUENCE ---------- */
+const typed = document.getElementById('typedTitle');
+const sub = document.getElementById('subText');
+const catLeft = document.getElementById('catLeft');
+const catRight = document.getElementById('catRight');
+const cats = document.getElementById('cats');
+
+// step sequence: first fireworks, then type title, then cats pop in
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+async function startSequence(){
+  // initial small delay
+  await sleep(400);
+  // firework bursts
+  createFireworksBurst();
+  await sleep(500);
+  createFireworksBurst();
+  await sleep(650);
+  createFireworksBurst();
+  // after short pause, type text
+  await sleep(600);
+  await typeText("Anh yêu em", 100);
+  await sleep(600);
+  // reveal cats (animate)
+  revealCats();
+}
+startSequence();
+
+function createFireworksBurst(){
+  const x = rnd(100, window.innerWidth - 100);
+  const y = rnd(100, window.innerHeight/2);
+  const r = Math.floor(rnd(150,255));
+  const g = Math.floor(rnd(80,160));
+  const b = Math.floor(rnd(120,220));
+  fireworks.push(new Fire(x,y, `${r},${g},${b}`));
+}
+
+/* typing effect */
+async function typeText(text, speed=90){
+  typed.innerHTML = '';
+  for(let i=0;i<text.length;i++){
+    typed.innerHTML += text[i];
+    await sleep(speed + Math.random()*40);
+  }
+}
+
+/* reveal cats */
+function revealCats(){
+  catLeft.style.transition = 'all .8s cubic-bezier(.2,.9,.2,1)';
+  catRight.style.transition = 'all .8s cubic-bezier(.2,.9,.2,1)';
+  catLeft.style.opacity = 1; catLeft.style.transform = 'translateY(0)';
+  catRight.style.opacity = 1; catRight.style.transform = 'translateY(0)';
+  // subtle bounce
+  catLeft.animate([{transform:'translateY(20px)'},{transform:'translateY(0px)'},{transform:'translateY(6px)'},{transform:'translateY(0px)'}],{duration:900, easing:'cubic-bezier(.2,.9,.2,1)'});
+  catRight.animate([{transform:'translateY(20px)'},{transform:'translateY(0px)'},{transform:'translateY(6px)'},{transform:'translateY(0px)'}],{duration:900, easing:'cubic-bezier(.2,.9,.2,1)'});
+}
+
+/* ---------- CHOICES ---------- */
+const opt1 = document.getElementById('opt1');
+const opt2 = document.getElementById('opt2');
+const swirlArea = document.getElementById('swirl');
+const orbit = document.getElementById('orbit');
+const bigHeart = document.getElementById('bigHeart');
+const finalMsg = document.getElementById('finalMsg');
+const hint = document.getElementById('hint');
+
+function onChoice(){
+  // hide initial stage elements gracefully
+  document.querySelector('.stage').style.transition='opacity .6s ease';
+  document.querySelector('.stage').style.opacity='0';
+  createFireworksBurst(); createFireworksBurst(); // small celebration
+  // show swirl overlay
+  setTimeout(()=> {
+    swirlArea.classList.add('show');
+    swirlArea.setAttribute('aria-hidden','false');
+    // start orbiting words
+    startOrbiting();
+  }, 550);
+}
+
+opt1.addEventListener('click', onChoice);
+opt2.addEventListener('click', onChoice);
+
+/* ---------- ORBITING WORDS ---------- */
+let orbitingEls = [];
+function startOrbiting(){
+  orbit.innerHTML='';
+  orbitingEls = [];
+  const centerW = orbit.clientWidth/2;
+  const centerH = orbit.clientHeight/2;
+  const count = 80;
+  for(let i=0;i<count;i++){
+    const el = document.createElement('div');
+    el.className = 'word';
+    el.textContent = 'Anh yêu em';
+    // random radius and angle
+    const radius = rnd(60, (Math.min(centerW,centerH)-30));
+    const angle = (i/count) * Math.PI*2 + rnd(-0.6,0.6);
+    const speed = rnd(6,18) + (i%5);
+    // initial position
+    el.style.left = (centerW + Math.cos(angle)*radius) + 'px';
+    el.style.top = (centerH + Math.sin(angle)*radius) + 'px';
+    el.dataset.angle = angle;
+    el.dataset.radius = radius;
+    el.dataset.speed = speed;
+    el.style.transform = 'translate(-50%,-50%) rotate(0deg)';
+    el.style.color = '#fff';
+    el.style.opacity = 0.96;
+    orbit.appendChild(el);
+    orbitingEls.push(el);
+    // small scale variance
+    el.style.fontSize = (12 + (i%6)) + 'px';
+  }
+  // start animation loop
+  animateOrbit();
+  // big heart pulse
+  bigHeart.classList.add('pulse');
+  hint.style.opacity = 1;
+}
+
+/* orbit animation loop */
+let orbitRAF;
+function animateOrbit(){
+  const center = orbit.getBoundingClientRect();
+  const cx = center.width/2; const cy = center.height/2;
+  let t0 = performance.now();
+  function step(t){
+    const dt = (t - t0)/1000;
+    for(let i=0;i<orbitingEls.length;i++){
+      const el = orbitingEls[i];
+      let angle = parseFloat(el.dataset.angle);
+      const r = parseFloat(el.dataset.radius);
+      const sp = parseFloat(el.dataset.speed);
+      // increment angle
+      angle += sp * 0.0008 *  (i%2===0 ? 1 : -1); // alternate direction a bit
+      el.dataset.angle = angle;
+      const x = cx + Math.cos(angle + dt* (i%3?0.1:0.08)) * r;
+      const y = cy + Math.sin(angle + dt* (i%3?0.1:0.08)) * r;
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      // rotate toward center for nice swirl
+      const dx = x - cx, dy = y - cy;
+      const rot = Math.atan2(dy,dx)*180/Math.PI + 90;
+      el.style.transform = `translate(-50%,-50%) rotate(${rot}deg)`;
+    }
+    orbitRAF = requestAnimationFrame(step);
+  }
+  orbitRAF = requestAnimationFrame(step);
+}
+
+/* ---------- HEART CLICK EXPLOSION ---------- */
+let exploded = false;
+bigHeart.addEventListener('click', ()=>{
+  if(exploded) return;
+  exploded = true;
+  // stop orbiting
+  if(orbitRAF) cancelAnimationFrame(orbitRAF);
+  bigHeart.classList.remove('pulse');
+  hint.style.opacity = 0;
+  // create slow bloom + particles
+  bigHeart.animate([{transform:'scale(1)'},{transform:'scale(1.32)'}],{duration:700,easing:'cubic-bezier(.2,.9,.2,1)'});
+  // fade out orbit words with burst
+  const words = Array.from(document.querySelectorAll('.word'));
+  for(let i=0;i<words.length;i++){
+    const w = words[i];
+    const dx = (w.getBoundingClientRect().left + w.offsetWidth/2) - (orbit.getBoundingClientRect().left + orbit.offsetWidth/2);
+    const dy = (w.getBoundingClientRect().top + w.offsetHeight/2) - (orbit.getBoundingClientRect().top + orbit.offsetHeight/2);
+    w.style.transition = `transform .9s cubic-bezier(.2,.9,.2,1), opacity .9s`;
+    w.style.transform += ` translate(${dx*0.8}px, ${dy*0.8}px) rotate(${rnd(-120,120)}deg) scale(0.4)`;
+    w.style.opacity = 0;
+  }
+  // animate heart explode (scale up + fade)
+  const heartSVG = bigHeart.querySelector('svg');
+  heartSVG.animate([{transform:'scale(1)'},{transform:'scale(1.8)'}], {duration:900, easing:'cubic-bezier(.2,.9,.2,1)'});
+  bigHeart.animate([{opacity:1},{opacity:0}],{duration:900, easing:'linear'});
+  // show final message after delay
+  setTimeout(()=> {
+    finalMsg.classList.add('show');
+    // tiny sparkle effect (create little particles)
+    spawnSparkles();
+    // hide big heart from view so final message is center
+    bigHeart.style.display='none';
+    // clear orbit container after a bit
+    setTimeout(()=> orbit.innerHTML='', 1400);
+  }, 850);
+});
+
+/* small sparkle function when exploded */
+function spawnSparkles(){
+  const center = document.querySelector('.swirl-center').getBoundingClientRect();
+  const cx = center.left + center.width/2;
+  const cy = center.top + center.height/2;
+  const count = 28;
+  for(let i=0;i<count;i++){
+    const s = document.createElement('div');
+    s.style.position='fixed';
+    s.style.left = cx + 'px';
+    s.style.top = cy + 'px';
+    s.style.width = s.style.height = (6 + Math.random()*10) + 'px';
+    s.style.borderRadius='50%';
+    s.style.background = `radial-gradient(circle at 40% 30%, #fff, ${i%2? '#ffd6ea':'#ff7bbd'})`;
+    s.style.zIndex=9;
+    s.style.pointerEvents='none';
+    document.body.appendChild(s);
+    const angle = Math.random()*Math.PI*2;
+    const dist = 60 + Math.random()*200;
+    const tx = cx + Math.cos(angle)*dist;
+    const ty = cy + Math.sin(angle)*dist;
+    s.animate([{transform:'translate(-50%,-50%) scale(1)', opacity:1},{transform:`translate(${tx-cx}px, ${ty-cy}px) scale(.4)`, opacity:0}],{duration:1100 + Math.random()*600, easing:'cubic-bezier(.2,.9,.2,1)'});
+    setTimeout(()=> s.remove(), 2000);
+  }
+}
+
+/* ---------- Accessibility: allow replay by clicking anywhere on swirl bg after finished ---------- */
+swirlArea.addEventListener('click', (e)=>{
+  if(e.target === swirlArea && exploded) {
+    // reset overlay to start state (allow replay)
+    finalMsg.classList.remove('show');
+    swirlArea.classList.remove('show');
+    document.querySelector('.stage').style.opacity='1';
+    // reset things
+    exploded = false;
+    orbit.innerHTML='';
+    bigHeart.style.display='flex';
+  }
+});
+</script>
+</body>
+  </html>
